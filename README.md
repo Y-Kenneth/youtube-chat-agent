@@ -1,4 +1,4 @@
-# YouTube Chat Agent
+# Multilingual RAG-Based Video Transcript QA System
 
 ## Why I Built This
 I'm currently studying in China, and one of the most frustrating things here is that Google Gemini is blocked, even though i already changed my VPN server multiple times. Gemini was the only AI that could summarize and answer questions about YouTube videos directly. ChatGPT, Claude, and other AI tools simply can't access YouTube content. So instead of waiting for a solution, I decided to build my own — and use it as an opportunity to RAG and prompt engineering.

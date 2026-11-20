@@ -1,4 +1,18 @@
-# YouTube Chat Agent
+# Multilingual RAG-Based Video Transcript QA System
+
+Paste a YouTube link, then chat with the video in your own language. It runs locally as a small web app called **YouTube Chat Agent**.
+
+## Demo
+
+[![YouTube Chat Agent: a link is pasted, the video loads, and questions in Indonesian and Chinese get answers in the same language](docs/screenshots/answer-chinese.png)](docs/demo.mp4)
+
+**[Watch the 33-second demo video (MP4)](docs/demo.mp4)**: paste a link, ask in Indonesian, then in Chinese. The waits for indexing and for the model are shortened in the video.
+
+| Start | Video loaded |
+| --- | --- |
+| ![Empty start screen with the YouTube link field](docs/screenshots/home.png) | ![The video shown as one strip with suggested questions](docs/screenshots/loaded.png) |
+
+<p align="center"><img src="docs/screenshots/mobile.png" width="320" alt="The same conversation on a phone-width screen"></p>
 
 ## Why I Built This
 I'm currently studying in China, and one of the most frustrating things here is that Google Gemini is blocked, even though i already changed my VPN server multiple times. Gemini was the only AI that could summarize and answer questions about YouTube videos directly. ChatGPT, Claude, and other AI tools simply can't access YouTube content. So instead of waiting for a solution, I decided to build my own — and use it as an opportunity to RAG and prompt engineering.
@@ -11,10 +25,11 @@ Instead of dumping the entire transcript into an AI model at once (which causes 
 
 ## Tech Stack
 - Python 3.12.6
-- Groq API (Llama 3.3 70B)
+- Groq API (GPT-OSS 120B; Llama 3.3 70B was retired by Groq)
 - ChromaDB
 - Sentence Transformers
 - youtube-transcript-api
+- Web UI: Python's built-in `http.server` plus one plain HTML/CSS/JS page (`web/index.html`), no framework
 
 ## Setup
 1. Clone the repo
@@ -22,4 +37,5 @@ Instead of dumping the entire transcript into an AI model at once (which causes 
 3. Activate it: `venv\Scripts\activate`
 4. Install dependencies: `pip install -r requirements.txt`
 5. Create a `.env` file with your Groq API key: `GROQ_API_KEY=your_key_here`
-6. Run: `python agent.py`
+6. Run the web app: double-click `start.bat` (or `python server.py`). It opens http://127.0.0.1:8000 in your browser: paste a link, press **Load video**, then ask.
+7. Prefer the terminal? `python agent.py` still works.

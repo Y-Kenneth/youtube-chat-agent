@@ -40,7 +40,13 @@ def load_video(url):
     chunks = chunk_text(transcript)
     embeddings = embedding_model.encode(chunks).tolist()
 
-    collection = chroma_client.get_or_create_collection(name="transcript")
+    # Drop the previous video: ids restart at chunk_0, so add() would keep its leftover chunks
+    try:
+        chroma_client.delete_collection("transcript")
+    except Exception:
+        pass  # nothing loaded yet
+    collection = chroma_client.create_collection(name="transcript")
+    conversation_history.clear()
 
     collection.add(
         documents=chunks,
@@ -49,6 +55,7 @@ def load_video(url):
     )
 
     print(f"Indexed {len(chunks)} chunks into ChromaDB.\n")
+    return {"language": detected_language, "chars": len(transcript), "chunks": len(chunks)}
 
 # Retrieves relevant chunks from the transcript
 def get_relevant_chunks(question, n_results=6):
@@ -80,7 +87,7 @@ def chat(user_message):
     })
 
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",  # llama-3.3-70b-versatile was retired by Groq
         messages=messages
     )
 

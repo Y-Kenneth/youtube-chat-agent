@@ -1,2 +1,5 @@
 .env
 venv/
+.taste-skill/
+__pycache__/
+.impeccable/review/

@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-20T00:00:00Z",
+  "title": "Design System: YouTube Chat Agent",
+  "extensions": {
+    "colorMeta": {
+      "red": { "role": "primary", "displayName": "Signal Red", "canonical": "#ff0033", "tonalRamp": ["#3d000c", "#66001a", "#990026", "#cc0029", "#ff0033", "#ff5c75", "#ff99a8", "#ffd6dc"] },
+      "red-fill": { "role": "primary", "displayName": "Send Red", "canonical": "#d9002b", "tonalRamp": ["#33000a", "#5c0013", "#8a001c", "#b30024", "#d9002b", "#b80024", "#ff7a90", "#ffd1d9"] },
+      "red-fill-hover": { "role": "primary", "displayName": "Send Red, lit", "canonical": "#b80024", "tonalRamp": ["#33000a", "#5c0013", "#8a001c", "#b30024", "#d9002b", "#b80024", "#ff7a90", "#ffd1d9"] },
+      "ground": { "role": "neutral", "displayName": "Player Black", "canonical": "#0f0f0f", "tonalRamp": ["#0f0f0f", "#212121", "#2c2c2c", "#3a3a3a", "#8f8f8f", "#aaaaaa", "#d4d4d4", "#f1f1f1"] },
+      "surface": { "role": "neutral", "displayName": "Lifted Grey", "canonical": "#212121", "tonalRamp": ["#0f0f0f", "#212121", "#2c2c2c", "#3a3a3a", "#8f8f8f", "#aaaaaa", "#d4d4d4", "#f1f1f1"] },
+      "surface-2": { "role": "neutral", "displayName": "Raised Grey", "canonical": "#2c2c2c", "tonalRamp": ["#0f0f0f", "#212121", "#2c2c2c", "#3a3a3a", "#8f8f8f", "#aaaaaa", "#d4d4d4", "#f1f1f1"] },
+      "edge": { "role": "neutral", "displayName": "Rule Grey", "canonical": "#3a3a3a", "tonalRamp": ["#0f0f0f", "#212121", "#2c2c2c", "#3a3a3a", "#8f8f8f", "#aaaaaa", "#d4d4d4", "#f1f1f1"] },
+      "text": { "role": "neutral", "displayName": "Paper White", "canonical": "#f1f1f1", "tonalRamp": ["#0f0f0f", "#212121", "#2c2c2c", "#3a3a3a", "#8f8f8f", "#aaaaaa", "#d4d4d4", "#f1f1f1"] },
+      "muted": { "role": "neutral", "displayName": "Caption Grey", "canonical": "#aaaaaa", "tonalRamp": ["#0f0f0f", "#212121", "#2c2c2c", "#3a3a3a", "#8f8f8f", "#aaaaaa", "#d4d4d4", "#f1f1f1"] },
+      "placeholder": { "role": "neutral", "displayName": "Placeholder Grey", "canonical": "#8f8f8f", "tonalRamp": ["#0f0f0f", "#212121", "#2c2c2c", "#3a3a3a", "#8f8f8f", "#aaaaaa", "#d4d4d4", "#f1f1f1"] },
+      "error": { "role": "error", "displayName": "Soft Error", "canonical": "#ff8a8a", "tonalRamp": ["#3d1414", "#662222", "#993333", "#cc4d4d", "#ff6b6b", "#ff8a8a", "#ffb8b8", "#ffe5e5"] }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "The single empty-state line only; 24px under 560px." },
+      "title": { "displayName": "Title", "purpose": "App name, video title, answer sub-headings, table headers, button labels." },
+      "body": { "displayName": "Body", "purpose": "Questions, answers, chips, inputs; answer prose capped at 70ch." },
+      "label": { "displayName": "Label", "purpose": "Hint, strip meta, footer note, narrow-screen tables." },
+      "mono": { "displayName": "Mono", "purpose": "Inline code in answers on a surface lozenge." }
+    },
+    "shadows": [],
+    "effects": [
+      { "name": "composer-fade", "value": "linear-gradient(transparent, var(--ground)); height: 24px", "purpose": "Above the sticky composer so scrolled text dissolves instead of being cut." },
+      { "name": "focus-ring", "value": "outline: 2px solid var(--red); outline-offset: 2px", "purpose": "Global :focus-visible." },
+      { "name": "pill-focus-edge", "value": "border-color: rgb(255 0 51 / .75)", "purpose": "Pill focus-within; the field inside has no outline." },
+      { "name": "selection", "value": "background: rgb(255 0 51 / .35)", "purpose": "Text selection." }
+    ],
+    "motion": [
+      { "name": "state", "value": "150ms", "purpose": "Colour, border and opacity transitions." },
+      { "name": "press", "value": "100ms scale(.96); Send scale(.94)", "purpose": "Active press on buttons." },
+      { "name": "breathe", "value": "1.4s ease-in-out infinite, opacity 1 to .45", "purpose": "Thinking state text." },
+      { "name": "reduced-motion", "value": "transition/animation: none", "purpose": "All motion removed under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "narrow", "value": "560px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Light Button",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "Load video action inside the link pill.",
+      "html": "<button class=\"ds-btn-light\">Load video</button>",
+      "css": ".ds-btn-light { height: 40px; padding: 0 20px; border: 0; border-radius: 999px; font: 600 15px/1.55 var(--font, system-ui, sans-serif); background: var(--text, #f1f1f1); color: var(--ground, #0f0f0f); cursor: pointer; transition: background-color .15s, transform .1s; } .ds-btn-light:hover { background: #ffffff; } .ds-btn-light:active { transform: scale(.96); } .ds-btn-light:focus-visible { outline: 2px solid var(--red, #ff0033); outline-offset: 2px; }"
+    },
+    {
+      "name": "Send Button",
+      "kind": "button",
+      "refersTo": "button-send",
+      "description": "The one red fill: circular Send in the composer.",
+      "html": "<button class=\"ds-send\" aria-label=\"Send\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 19V5M5 12l7-7 7 7\"/></svg></button>",
+      "css": ".ds-send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--red-fill, #d9002b); color: #fff; display: grid; place-items: center; cursor: pointer; transition: background-color .15s, transform .1s; } .ds-send:hover { background: #b80024; } .ds-send:active { transform: scale(.94); } .ds-send:disabled { background: var(--surface-2, #2c2c2c); color: var(--muted, #aaaaaa); cursor: default; } .ds-send:focus-visible { outline: 2px solid var(--red, #ff0033); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Quiet secondary action such as Change video.",
+      "html": "<button class=\"ds-link-btn\">Change video</button>",
+      "css": ".ds-link-btn { background: none; border: 0; color: var(--muted, #aaaaaa); font: 15px/1.55 var(--font, system-ui, sans-serif); cursor: pointer; padding: 8px 10px; border-radius: 999px; transition: background-color .15s, color .15s; } .ds-link-btn:hover { background: var(--surface-2, #2c2c2c); color: var(--text, #f1f1f1); } .ds-link-btn:focus-visible { outline: 2px solid var(--red, #ff0033); outline-offset: 2px; }"
+    },
+    {
+      "name": "Suggestion Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Suggested question shown until the first question is asked.",
+      "html": "<button class=\"ds-chip\">What are the key takeaways?</button>",
+      "css": ".ds-chip { background: var(--surface, #212121); color: var(--text, #f1f1f1); border: 0; border-radius: 999px; padding: 9px 16px; font: 15px/1.55 var(--font, system-ui, sans-serif); cursor: pointer; transition: background-color .15s; } .ds-chip:hover { background: var(--surface-2, #2c2c2c); } .ds-chip:focus-visible { outline: 2px solid var(--red, #ff0033); outline-offset: 2px; }"
+    },
+    {
+      "name": "Link Field Pill",
+      "kind": "input",
+      "refersTo": "input-pill",
+      "description": "Field and its action inside one pill; red edge on focus-within.",
+      "html": "<div class=\"ds-pill\"><input placeholder=\"https://youtu.be/…\" aria-label=\"YouTube link\"><button class=\"ds-pill-btn\">Load video</button></div>",
+      "css": ".ds-pill { display: flex; align-items: center; gap: 6px; background: var(--surface, #212121); border-radius: 999px; padding: 6px 6px 6px 20px; border: 1px solid transparent; transition: border-color .15s; } .ds-pill:focus-within { border-color: rgb(255 0 51 / .75); } .ds-pill input { flex: 1; min-width: 0; background: none; border: 0; outline: none; padding: 8px 0; color: var(--text, #f1f1f1); font: 15px/1.55 var(--font, system-ui, sans-serif); } .ds-pill input::placeholder { color: var(--placeholder, #8f8f8f); } .ds-pill-btn { height: 40px; padding: 0 20px; border: 0; border-radius: 999px; font: 600 15px/1.55 var(--font, system-ui, sans-serif); background: var(--text, #f1f1f1); color: var(--ground, #0f0f0f); cursor: pointer; } .ds-pill-btn:hover { background: #fff; }"
+    },
+    {
+      "name": "Video Strip",
+      "kind": "custom",
+      "refersTo": "video-strip",
+      "description": "The now-playing line above the conversation.",
+      "html": "<div class=\"ds-strip\"><div class=\"ds-thumb\"></div><div class=\"ds-info\"><p class=\"ds-title\">How transformers actually work</p><p class=\"ds-meta\">Channel name · English subtitles</p></div><button class=\"ds-change\">Change video</button></div>",
+      "css": ".ds-strip { display: flex; align-items: center; gap: 14px; background: var(--surface, #212121); border-radius: 12px; padding: 10px; color: var(--text, #f1f1f1); font: 15px/1.55 var(--font, system-ui, sans-serif); } .ds-thumb { width: 120px; aspect-ratio: 16 / 9; border-radius: 8px; background: var(--surface-2, #2c2c2c); flex: none; } .ds-info { flex: 1; min-width: 0; } .ds-title { font-weight: 600; margin: 0; line-height: 1.35; } .ds-meta { color: var(--muted, #aaaaaa); font-size: 13px; margin: 2px 0 0; } .ds-change { background: none; border: 0; color: var(--muted, #aaaaaa); font: inherit; padding: 8px 10px; border-radius: 999px; cursor: pointer; transition: background-color .15s, color .15s; } .ds-change:hover { background: var(--surface-2, #2c2c2c); color: var(--text, #f1f1f1); }"
+    },
+    {
+      "name": "Your Message",
+      "kind": "custom",
+      "refersTo": "bubble-you",
+      "description": "Right-aligned question bubble one tonal step up; answers sit on the ground with no container.",
+      "html": "<div class=\"ds-you\"><div class=\"ds-bubble\">Summarize this video in 5 points</div></div>",
+      "css": ".ds-you { display: flex; justify-content: flex-end; } .ds-bubble { background: var(--surface-2, #2c2c2c); color: var(--text, #f1f1f1); border-radius: 20px; padding: 9px 16px; max-width: 80%; white-space: pre-wrap; font: 15px/1.55 var(--font, system-ui, sans-serif); }"
+    },
+    {
+      "name": "Composer",
+      "kind": "input",
+      "refersTo": "composer",
+      "description": "Sticky bottom pill with auto-growing textarea and red Send.",
+      "html": "<div class=\"ds-composer\"><textarea rows=\"1\" placeholder=\"Ask about this video…\" aria-label=\"Your question\"></textarea><button class=\"ds-c-send\" aria-label=\"Send\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 19V5M5 12l7-7 7 7\"/></svg></button></div>",
+      "css": ".ds-composer { display: flex; align-items: flex-end; gap: 6px; background: var(--surface, #212121); border-radius: 26px; padding: 6px 6px 6px 20px; border: 1px solid transparent; transition: border-color .15s; } .ds-composer:focus-within { border-color: rgb(255 0 51 / .75); } .ds-composer textarea { flex: 1; min-width: 0; resize: none; max-height: 180px; background: none; border: 0; outline: none; padding: 9px 0; color: var(--text, #f1f1f1); font: 15px/1.5 var(--font, system-ui, sans-serif); } .ds-composer textarea::placeholder { color: var(--placeholder, #8f8f8f); } .ds-c-send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--red-fill, #d9002b); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; transition: background-color .15s; } .ds-c-send:hover { background: #b80024; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Now Playing",
+    "overview": "One dark column, and the video sits at the top of it as a single strip, the way a player shows what is on. Everything below is the conversation: your questions as small lifted bubbles on the right, the answers as plain text straight on the ground, and a pill composer pinned to the bottom of the window. Nothing competes with that column: no side rail, no landing-page title once a video is loaded, no decoration.\n\nThe world borrows YouTube's own dark material: near-black ground, two quiet grey steps above it, rounded pill controls, and a red that is rationed. Red marks identity (the logo), intent (Send) and attention (focus ring, caret, selection), and nothing else. Depth is tonal, never shadowed. Type is the system UI sans at two text sizes, so the page reads as a tool the laptop already owns rather than a product with a voice of its own.\n\nDensity is calm rather than tight: 15px body at 1.55, 24px between messages, prose capped at 70ch inside a 720px column.",
+    "keyCharacteristics": [
+      "Single 720px column; the video is one strip, not a panel.",
+      "Near-black ground with two tonal steps; no shadows.",
+      "Red rationed to the mark, Send, focus, caret and selection.",
+      "Pill geometry for every control; 12px for the one panel.",
+      "System UI sans, 15px and 13px for text, 28px for the empty-state heading only."
+    ],
+    "rules": [
+      { "name": "The Rationed Red Rule", "body": "Red appears on the mark, the Send action and focus/caret/selection. A new surface may not add a red fill, red text or red border anywhere else.", "section": "colors" },
+      { "name": "The Two Steps Rule", "body": "Elevation is expressed with `surface` and `surface-2` only. Your own words sit one step higher than the containers around them; the model's answer sits on the ground.", "section": "colors" },
+      { "name": "The Two Sizes Rule", "body": "Running text uses 15px or 13px, nothing else. Answer headings stay at 15px and get weight, not size. The 28px headline is the only exception and lives only on the empty state.", "section": "typography" },
+      { "name": "The Tabular Table Rule", "body": "Tables in answers use tabular numerals.", "section": "typography" },
+      { "name": "The No-Shadow Rule", "body": "Lift is a lighter grey, never a shadow. Hover moves a control one tonal step up.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** keep every screen to the single 720px column with the video as one strip at the top.",
+      "**Do** express lift with `surface` then `surface-2`; put the model's answer straight on `ground`.",
+      "**Do** use pills (999px) for controls and keep 12px for the one panel.",
+      "**Do** keep running text at 15px or 13px and emphasise with weight 600.",
+      "**Do** show focus with the 2px Signal Red outline at 2px offset, or the red focus-within edge on pills."
+    ],
+    "donts": [
+      "**Don't** add red beyond the mark, Send, focus, caret and selection.",
+      "**Don't** use box-shadows; depth here is tonal.",
+      "**Don't** add borders other than the focus edge and table rules.",
+      "**Don't** add a side rail or second panel next to the conversation.",
+      "**Don't** wrap answers in cards or bubbles."
+    ]
+  }
+}

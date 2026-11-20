@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>YouTube Chat Agent</title>
+<style>
+:root {
+  --ground: #0f0f0f; --surface: #212121; --surface-2: #2c2c2c; --edge: #3a3a3a;
+  --text: #f1f1f1; --muted: #aaaaaa; --placeholder: #8f8f8f;
+  --red: #ff0033;        /* the mark and focus */
+  --red-fill: #d9002b;   /* filled controls: white on it is 5:1 */
+  --error: #ff8a8a;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scrollbar-color: var(--edge) transparent; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 15px/1.55 var(--font); -webkit-font-smoothing: antialiased; caret-color: var(--red); }
+::selection { background: rgb(255 0 51 / .35); }
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+.col { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+.bar { height: 48px; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+
+/* Empty state: the link field is the whole screen */
+.start { min-height: calc(100vh - 48px); display: flex; flex-direction: column; justify-content: center; padding-bottom: 12vh; }
+.start h1 { font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 20px; text-wrap: balance; }
+.pill { display: flex; align-items: center; gap: 6px; background: var(--surface); border-radius: 999px; padding: 6px 6px 6px 20px; border: 1px solid transparent; transition: border-color .15s; }
+.pill:focus-within { border-color: rgb(255 0 51 / .75); }
+.pill input, .pill textarea { flex: 1; min-width: 0; background: none; border: 0; outline: none; padding: 8px 0; }
+.pill ::placeholder { color: var(--placeholder); }
+.btn { height: 40px; padding: 0 20px; border: 0; border-radius: 999px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: background-color .15s, transform .1s; }
+.btn:active:not(:disabled) { transform: scale(.96); }
+.btn:disabled { cursor: default; opacity: .55; }
+.btn-light { background: var(--text); color: var(--ground); }
+.btn-light:hover:not(:disabled) { background: #ffffff; }
+.hint { color: var(--muted); font-size: 13px; margin: 12px 0 0 20px; }
+.status { margin: 12px 0 0 20px; color: var(--muted); }
+.status.error { color: var(--error); }
+.status:empty { display: none; }
+
+/* Loaded: the video as one strip above the conversation */
+.strip { display: flex; align-items: center; gap: 14px; background: var(--surface); border-radius: 12px; padding: 10px; margin-top: 8px; }
+.strip a { flex: none; border-radius: 8px; }
+.strip img { display: block; width: 120px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--surface-2); transition: opacity .15s; }
+.strip a:hover img { opacity: .85; }
+.strip .info { flex: 1; min-width: 0; }
+.strip .title { font-weight: 600; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+.strip .meta { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+.strip .meta a { color: inherit; text-underline-offset: 3px; }
+.strip .meta a:hover { color: var(--text); }
+.link-btn { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 8px 10px; border-radius: 999px; flex: none; transition: background-color .15s, color .15s; }
+.link-btn:hover { background: var(--surface-2); color: var(--text); }
+
+/* chat fills the window so the composer sits at the bottom even before the first answer */
+#chat { min-height: calc(100vh - 48px); display: flex; flex-direction: column; }
+.log { flex: 1; padding: 28px 0 24px; }
+.suggest { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--surface); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; transition: background-color .15s; }
+.chip:hover { background: var(--surface-2); }
+.msg { margin: 0 0 24px; }
+.msg.you { display: flex; justify-content: flex-end; }
+.msg.you .bubble { background: var(--surface-2); border-radius: 20px; padding: 9px 16px; max-width: 80%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.answer { overflow-wrap: break-word; }  /* not "anywhere": that lets table columns shrink mid-word */
+.answer p, .answer ul, .answer ol, .answer h3 { max-width: 70ch; }
+.answer p, .answer ul, .answer ol { margin: 0 0 12px; }
+.answer ul, .answer ol { padding-left: 22px; }
+.answer li { margin-bottom: 4px; }
+.answer li::marker { color: var(--muted); }
+.answer h3 { font-size: 15px; font-weight: 600; margin: 20px 0 6px; }
+.answer h3:first-child { margin-top: 0; }
+.answer table { border-collapse: collapse; margin: 0 0 14px; display: block; overflow-x: auto; font-variant-numeric: tabular-nums; }
+.answer th, .answer td { text-align: left; vertical-align: top; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--edge); }
+.answer th { font-weight: 600; }
+.answer code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: var(--surface); padding: 1px 5px; border-radius: 4px; }
+.answer.error { color: var(--error); }
+.retry { background: none; border: 0; padding: 0; margin-left: 8px; color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.thinking { color: var(--muted); animation: breathe 1.4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .45; } }
+
+/* Composer stays at the bottom of the window */
+.composer { position: sticky; bottom: 0; background: var(--ground); padding: 8px 0 20px; }
+/* scrolled text fades out above the composer instead of being cut through its letters */
+.composer::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 24px; background: linear-gradient(transparent, var(--ground)); pointer-events: none; }
+.composer .pill { border-radius: 26px; align-items: flex-end; }
+.composer textarea { resize: none; max-height: 180px; line-height: 1.5; padding: 9px 0; }
+.send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--red-fill); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; transition: background-color .15s, transform .1s; }
+.send:hover:not(:disabled) { background: #b80024; }  /* darker on hover keeps white above 4.5:1 */
+.send:active:not(:disabled) { transform: scale(.94); }
+.send:disabled { background: var(--surface-2); color: var(--muted); cursor: default; }
+.foot { color: var(--muted); font-size: 13px; text-align: center; margin: 8px 0 0; }
+
+@media (max-width: 560px) {
+  .col { padding: 0 14px; }
+  .start h1 { font-size: 24px; }
+  .start form .pill { flex-direction: column; align-items: stretch; border-radius: 20px; padding: 6px; }
+  .start form .pill input { padding: 10px 14px; }
+  .start form .btn { height: 44px; }
+  .hint, .status { margin-left: 4px; }
+  .strip { gap: 10px; padding: 8px; }
+  .strip img { width: 72px; }
+  .link-btn { padding: 8px; }
+  .msg.you .bubble { max-width: 90%; }
+  .answer table { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="col">
+  <header class="bar">
+    <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 3h16a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-9l-5 4v-4H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#ff0033"/>
+      <path d="M10 7.2v6.6l5.4-3.3z" fill="#fff"/>
+    </svg>
+    YouTube Chat Agent
+  </header>
+
+  <main>
+    <section class="start" id="start">
+      <h1>Paste a YouTube link</h1>
+      <form id="loadForm">
+        <div class="pill">
+          <input id="url" type="url" required autocomplete="off" aria-label="YouTube link" placeholder="https://youtu.be/…">
+          <button class="btn btn-light" id="loadBtn" type="submit">Load video</button>
+        </div>
+        <p class="status" id="loadStatus" role="status" aria-live="polite"></p>
+        <p class="hint" id="hint">Any watch, youtu.be, Shorts or live link with subtitles. Answers come in the language you ask in.</p>
+      </form>
+    </section>
+
+    <section id="chat" hidden aria-label="Conversation">
+      <div class="strip" id="strip"></div>
+      <div class="log" id="log" aria-live="polite">
+        <div class="suggest" id="suggest">
+          <button class="chip" type="button">Summarize this video in 5 points</button>
+          <button class="chip" type="button">What are the key takeaways?</button>
+          <button class="chip" type="button">Ringkas video ini dalam Bahasa Indonesia</button>
+        </div>
+      </div>
+      <form class="composer" id="askForm">
+        <div class="pill">
+          <textarea id="q" rows="1" aria-label="Your question" placeholder="Ask about this video…"></textarea>
+          <button class="send" id="sendBtn" type="submit" aria-label="Send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </div>
+        <p class="foot">Answers come only from this video's subtitles.</p>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const log = $("log"), q = $("q"), sendBtn = $("sendBtn");
+let busy = false;
+
+async function api(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({ error: "The server sent an unreadable reply." }));
+  if (!r.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// Tiny markdown for the model's answers: headings, lists, tables, bold, italic, inline code.
+// Escapes first, so no HTML gets through.
+function md(src) {
+  const inline = (s) => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+  const cells = (row) => row.trim().replace(/^\||\|$/g, "").split("|").map((c) => inline(c.trim()));
+  let html = "", list = null;
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  const open = (t) => { if (list !== t) { close(); html += `<${t}>`; list = t; } };
+  for (const line of src.split("\n")) {
+    let m;
+    if (/^\s*\|/.test(line)) {
+      if (/^\s*\|[\s:|-]+\|?\s*$/.test(line)) continue;  // the |---|---| separator row
+      const first = list !== "table";
+      open("table");
+      const tag = first ? "th" : "td";
+      html += "<tr>" + cells(line).map((c) => `<${tag}>${c}</${tag}>`).join("") + "</tr>";
+    }
+    else if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) close();
+    else if ((m = line.match(/^\s*#{1,6}\s+(.*)/))) { close(); html += `<h3>${inline(m[1])}</h3>`; }
+    else if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { open("ul"); html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { open("ol"); html += `<li>${inline(m[1])}</li>`; }
+    else if (!line.trim()) close();
+    else { close(); html += `<p>${inline(line)}</p>`; }
+  }
+  close();
+  return html;
+}
+
+function languageName(code) {
+  try { return new Intl.DisplayNames(["en"], { type: "language" }).of(code); } catch { return code; }
+}
+
+function showVideo(v) {
+  const url = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
+  const meta = [v.author, `${languageName(v.language)} subtitles`].filter(Boolean).map(esc).join(" · ");
+  $("strip").innerHTML = `
+    <a href="${url}" target="_blank" rel="noopener" aria-label="Open on YouTube"><img src="${esc(v.thumbnail)}" alt=""></a>
+    <div class="info">
+      <p class="title">${esc(v.title)}</p>
+      <p class="meta">${meta}</p>
+    </div>
+    <button class="link-btn" type="button" id="changeBtn">Change video</button>`;
+  $("changeBtn").onclick = () => {
+    $("chat").hidden = true; $("start").hidden = false;
+    $("hint").hidden = false; $("loadStatus").textContent = "";
+    $("url").value = ""; $("url").focus();
+  };
+}
+
+$("loadForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const status = $("loadStatus"), btn = $("loadBtn");
+  btn.disabled = true; btn.textContent = "Loading…";
+  status.className = "status";
+  status.textContent = "Fetching the subtitles and indexing them. This can take a minute the first time.";
+  $("hint").hidden = true;
+  try {
+    const v = await api("/api/load", { url: $("url").value.trim() });
+    showVideo(v);
+    log.querySelectorAll(".msg").forEach((m) => m.remove());
+    $("suggest").hidden = false;
+    status.textContent = "";
+    $("start").hidden = true; $("chat").hidden = false;
+    q.focus();
+  } catch (err) {
+    status.className = "status error";
+    status.textContent = `Couldn't load that video. ${err.message}`;
+  } finally {
+    btn.disabled = false; btn.textContent = "Load video";
+  }
+});
+
+function addMessage(cls, html) {
+  const el = document.createElement("div");
+  el.className = `msg ${cls}`;
+  el.innerHTML = html;
+  log.appendChild(el);
+  el.scrollIntoView({ block: "end", behavior: "smooth" });
+  return el;
+}
+
+async function ask(text) {
+  if (busy || !text.trim()) return;
+  $("suggest").hidden = true;
+  addMessage("you", `<div class="bubble">${esc(text)}</div>`);
+  const row = addMessage("agent", `<div class="answer thinking">Reading the transcript…</div>`);
+  const a = row.querySelector(".answer");
+  busy = true; sendBtn.disabled = true;
+  try {
+    const { reply } = await api("/api/chat", { message: text });
+    a.className = "answer";
+    a.innerHTML = md(reply);
+  } catch (err) {
+    a.className = "answer error";
+    a.innerHTML = `Couldn't get an answer. ${esc(err.message)}<button class="retry" type="button">Retry</button>`;
+    a.querySelector(".retry").onclick = () => { row.previousElementSibling.remove(); row.remove(); ask(text); };
+  } finally {
+    busy = false; sendBtn.disabled = false;
+    q.focus();
+  }
+}
+
+$("askForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = q.value;
+  q.value = ""; q.style.height = "";
+  ask(text);
+});
+q.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("askForm").requestSubmit(); }
+});
+q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = q.scrollHeight + "px"; });
+document.querySelectorAll(".suggest .chip").forEach((b) => b.addEventListener("click", () => ask(b.textContent)));
+</script>
+</body>
+</html>

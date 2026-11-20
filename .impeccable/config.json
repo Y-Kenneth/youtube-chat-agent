@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "createdAt": "2026-11-20T01:36:00.651Z",
+        "reason": "Dealt by the taste-skill app sheet (editorial-greeting, seed 315264696) the user asked to use"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-11-20T01:36:01.067Z",
+        "reason": "Dealt by the taste-skill app sheet (editorial-greeting, seed 315264696) the user asked to use"
+      }
+    ]
+  }
+}
